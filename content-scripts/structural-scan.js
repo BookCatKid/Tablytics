@@ -132,7 +132,9 @@
 
     const classList = [];
     document.querySelectorAll('[class]').forEach(el => {
-      classList.push(...el.className.split(' '));
+      if (typeof el.className === 'string') {
+        classList.push(...el.className.split(' '));
+      }
     });
     const classes = classList.join(' ');
 
