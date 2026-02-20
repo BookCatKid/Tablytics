@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tablytics Settings</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 class="title">Settings</h1>
+    </header>
+
+    <section class="section">
+      <h2 class="section-title">Tracking</h2>
+
+      <div class="setting-item">
+        <div class="setting-info">
+          <span class="setting-label">Enable Tracking</span>
+          <span class="setting-desc">Track browsing activity and time spent</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="trackingEnabled" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-info">
+          <span class="setting-label">Structural Analysis</span>
+          <span class="setting-desc">Analyze DOM structure and tech stacks</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="structuralTracking" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-info">
+          <span class="setting-label">Max Node Limit</span>
+          <span class="setting-desc">Skip pages with more DOM nodes than this</span>
+        </div>
+        <input type="number" id="maxNodeLimit" class="input" value="10000" min="1000" max="50000">
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Privacy</h2>
+
+      <div class="setting-item">
+        <div class="setting-info">
+          <span class="setting-label">Ignored Domains</span>
+          <span class="setting-desc">Domains to exclude from tracking</span>
+        </div>
+      </div>
+
+      <div class="domain-input">
+        <input type="text" id="newDomain" class="input" placeholder="example.com">
+        <button id="addDomainBtn" class="btn-secondary">Add</button>
+      </div>
+
+      <ul class="domain-list" id="ignoredDomains">
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Data</h2>
+
+      <div class="setting-item">
+        <div class="setting-info">
+          <span class="setting-label">Retention Days</span>
+          <span class="setting-desc">Delete data older than this many days</span>
+        </div>
+        <input type="number" id="retentionDays" class="input" value="90" min="7" max="365">
+      </div>
+
+      <div class="button-group">
+        <button id="exportBtn" class="btn-secondary">Export Data</button>
+        <button id="importBtn" class="btn-secondary">Import Data</button>
+        <button id="clearBtn" class="btn-danger">Clear All Data</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display: none;">
+    </section>
+
+    <footer class="footer">
+      <p class="version">Tablytics v1.0.0</p>
+    </footer>
+  </div>
+
+  <script src="settings.js" type="module"></script>
+</body>
+</html>

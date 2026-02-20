@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tablytics Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-content">
+        <h1 class="logo">Tablytics</h1>
+        <nav class="nav">
+          <button class="nav-btn active" data-tab="overview">Overview</button>
+          <button class="nav-btn" data-tab="domains">Domains</button>
+          <button class="nav-btn" data-tab="developer">Developer</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main">
+      <section id="overview" class="tab active">
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-value" id="totalSites">0</span>
+            <span class="stat-label">Total Sites</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="totalTime">0h</span>
+            <span class="stat-label">Total Time</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="avgSession">0m</span>
+            <span class="stat-label">Avg Session</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="focusScore">0%</span>
+            <span class="stat-label">Focus Score</span>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h3 class="card-title">Activity by Hour</h3>
+            <div class="chart-container">
+              <canvas id="hourlyChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Top Domains</h3>
+            <ul class="top-list" id="topDomains">
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Category Breakdown</h3>
+            <div class="chart-container">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Daily Activity</h3>
+            <div class="chart-container">
+              <canvas id="dailyChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="domains" class="tab">
+        <div class="card full">
+          <h3 class="card-title">All Domains</h3>
+          <div class="search-bar">
+            <input type="text" id="domainSearch" class="input" placeholder="Search domains...">
+          </div>
+          <table class="domain-table">
+            <thead>
+              <tr>
+                <th>Domain</th>
+                <th>Visits</th>
+                <th>Time Spent</th>
+                <th>Last Visit</th>
+              </tr>
+            </thead>
+            <tbody id="domainTable">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="developer" class="tab">
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-value" id="totalTags">0</span>
+            <span class="stat-label">HTML Tags Tracked</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="avgDomDepth">0</span>
+            <span class="stat-label">Avg DOM Depth</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="reactSites">0%</span>
+            <span class="stat-label">React Sites</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="topImageFormat">-</span>
+            <span class="stat-label">Top Image Format</span>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h3 class="card-title">HTML Tag Distribution</h3>
+            <div class="chart-container">
+              <canvas id="tagsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Tech Stack Detection</h3>
+            <div class="chart-container">
+              <canvas id="techChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Image Formats</h3>
+            <div class="chart-container">
+              <canvas id="imageChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">DOM Complexity</h3>
+            <ul class="complexity-list" id="complexityList">
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="dashboard.js" type="module"></script>
+</body>
+</html>
