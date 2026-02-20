@@ -9,18 +9,25 @@ async function init() {
   await loadAllData();
 }
 
+function switchTab(tabId) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-tab="${tabId}"]`)?.classList.add('active');
+
+  document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+  document.getElementById(tabId)?.classList.add('active');
+
+  history.replaceState(null, '', `#${tabId}`);
+}
+
 function setupTabs() {
-  const buttons = document.querySelectorAll('.nav-btn');
+  const hash = window.location.hash.slice(1);
+  const validTabs = ['overview', 'domains', 'developer'];
+  const initialTab = validTabs.includes(hash) ? hash : 'overview';
 
-  buttons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      buttons.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+  switchTab(initialTab);
 
-      const tabId = btn.dataset.tab;
-      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-    });
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
   document.getElementById('domainSearch').addEventListener('input', (e) => {
