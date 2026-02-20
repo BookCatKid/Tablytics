@@ -65,12 +65,10 @@ function displayOverviewStats(stats, timeData) {
   }
 
   const avgSession = totalSites > 0 ? Math.round(totalTime / totalSites) : 0;
-  const focusScore = calculateFocusScore(stats);
 
   document.getElementById('totalSites').textContent = totalSites;
   document.getElementById('totalTime').textContent = formatTime(totalTime);
   document.getElementById('avgSession').textContent = formatTime(avgSession);
-  document.getElementById('focusScore').textContent = `${focusScore}%`;
 }
 
 function displayTopDomains(stats) {
@@ -399,21 +397,4 @@ function formatDate(timestamp) {
   if (!timestamp) return '-';
   const date = new Date(timestamp);
   return date.toLocaleDateString();
-}
-
-function calculateFocusScore(stats) {
-  const productiveKeywords = ['github', 'stackoverflow', 'docs', 'dev', 'code', 'learn', 'edu'];
-  let productiveTime = 0;
-  let totalTime = 0;
-
-  for (const [domain, data] of Object.entries(stats)) {
-    totalTime += data.timeSpent || 0;
-
-    if (productiveKeywords.some(kw => domain.includes(kw))) {
-      productiveTime += data.timeSpent || 0;
-    }
-  }
-
-  if (totalTime === 0) return 0;
-  return Math.round((productiveTime / totalTime) * 100);
 }

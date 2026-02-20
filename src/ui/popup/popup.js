@@ -52,9 +52,6 @@ function displayTodayStats(stats, timeData) {
 
   document.getElementById('sitesToday').textContent = todayDomains.size;
   document.getElementById('timeToday').textContent = formatTime(totalTime);
-
-  const focusScore = calculateFocusScore(stats);
-  document.getElementById('focusScore').textContent = `${focusScore}%`;
 }
 
 function displayTopSites(stats) {
@@ -127,21 +124,4 @@ function formatTime(ms) {
     return `${hours}h ${remainingMinutes}m`;
   }
   return `${minutes}m`;
-}
-
-function calculateFocusScore(stats) {
-  const productiveCategories = ['development', 'work', 'education'];
-  let productiveTime = 0;
-  let totalTime = 0;
-
-  for (const [domain, data] of Object.entries(stats)) {
-    totalTime += data.timeSpent;
-
-    if (productiveCategories.some(cat => domain.includes(cat))) {
-      productiveTime += data.timeSpent;
-    }
-  }
-
-  if (totalTime === 0) return 0;
-  return Math.round((productiveTime / totalTime) * 100);
 }
