@@ -2,15 +2,11 @@
   'use strict';
 
   const MAX_NODES = 10000;
-
-  const allNodes = document.querySelectorAll('*');
-  if (allNodes.length > MAX_NODES) {
-    return;
-  }
+  const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const data = {
     tags: {},
-    nodeCount: allNodes.length,
+    nodeCount: 0,
     maxDepth: 0,
     scriptCount: 0,
     stylesheetCount: 0,
@@ -23,10 +19,31 @@
     techStack: {}
   };
 
-  allNodes.forEach(el => {
-    const tag = el.tagName.toLowerCase();
+  const walker = document.createTreeWalker(
+    document.body,
+    NodeFilter.SHOW_ELEMENT,
+    {
+      acceptNode(node) {
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    }
+  );
+
+  let node;
+  while ((node = walker.nextNode())) {
+    data.nodeCount++;
+
+    if (data.nodeCount > MAX_NODES) {
+      return;
+    }
+
+    if (node.namespaceURI === SVG_NS) {
+      continue;
+    }
+
+    const tag = node.localName;
     data.tags[tag] = (data.tags[tag] || 0) + 1;
-  });
+  }
 
   data.maxDepth = getMaxDepth(document.body);
   data.scriptCount = document.querySelectorAll('script').length;
@@ -84,25 +101,20 @@
 
   function detectTechStack() {
     const tech = {};
-    const html = document.documentElement.outerHTML;
 
     if (document.querySelector('[data-reactroot]') ||
         document.querySelector('[data-reactid]') ||
-        html.includes('__NEXT_DATA__') ||
-        html.includes('__REACT_DEVTOOLS') ||
-        document.getElementById('__next')) {
+        document.getElementById('__next') ||
+        window.React) {
       tech.react = true;
     }
 
-    if (document.querySelector('[data-v-]') ||
-        html.includes('__VUE__') ||
-        document.querySelector('[class*="vue-"]')) {
+    if (document.querySelector('[data-v-]') || window.Vue) {
       tech.vue = true;
     }
 
     if (document.querySelector('[ng-app]') ||
         document.querySelector('[ng-version]') ||
-        document.querySelector('[ng-binding]') ||
         window.ng) {
       tech.angular = true;
     }
@@ -111,43 +123,33 @@
       tech.svelte = true;
     }
 
-    if (html.includes('wp-content') ||
-        html.includes('wp-includes') ||
-        document.querySelector('#wpadminbar') ||
+    if (document.querySelector('#wpadminbar') ||
         document.querySelector('[class*="wp-"]')) {
       tech.wordpress = true;
     }
 
-    if (html.includes('Shopify') ||
-        window.Shopify ||
-        document.querySelector('[class*="shopify"]')) {
+    if (window.Shopify) {
       tech.shopify = true;
     }
 
-    if (html.includes('webflow') ||
-        document.querySelector('[data-wf-]') ||
-        document.querySelector('[class*="w-"]')) {
+    if (document.querySelector('[data-wf-]')) {
       tech.webflow = true;
     }
 
-    const classList = [];
-    document.querySelectorAll('[class]').forEach(el => {
-      if (typeof el.className === 'string') {
-        classList.push(...el.className.split(' '));
+    for (const el of document.querySelectorAll('[class]')) {
+      const cls = el.className;
+      if (typeof cls !== 'string') continue;
+
+      if (!tech.tailwind && (cls.includes('tw-') ||
+          (cls.includes('flex') && cls.includes('bg-') && cls.includes('px-')))) {
+        tech.tailwind = true;
       }
-    });
-    const classes = classList.join(' ');
 
-    if (classes.includes('tw-') ||
-        (classes.includes('flex') && classes.includes('bg-') && classes.includes('px-'))) {
-      tech.tailwind = true;
-    }
+      if (!tech.bootstrap && (cls.includes('btn-') || cls.includes('container-'))) {
+        tech.bootstrap = true;
+      }
 
-    if (classes.includes('btn-') ||
-        classes.includes('container-') ||
-        classes.includes('row-') ||
-        document.querySelector('[class*="bootstrap"]')) {
-      tech.bootstrap = true;
+      if (tech.tailwind && tech.bootstrap) break;
     }
 
     return tech;
