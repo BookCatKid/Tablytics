@@ -1,10 +1,5 @@
 const DEFAULT_DATA = {
   stats: {},
-  timeData: {
-    hourly: {},
-    daily: {},
-    weekly: {}
-  },
   transitions: {},
   htmlTags: {},
   imageStats: {
@@ -51,7 +46,6 @@ export async function recordVisit(domain, title, favicon) {
   if (!stats[domain]) {
     stats[domain] = {
       visits: 0,
-      timeSpent: 0,
       firstVisit: now,
       lastVisit: now,
       titles: {},
@@ -71,49 +65,6 @@ export async function recordVisit(domain, title, favicon) {
   }
 
   await set('stats', stats);
-  await updateTimeData();
-}
-
-export async function updateTimeSpent(domain, duration) {
-  if (duration < 1000) return;
-
-  const stats = await getStats();
-
-  if (!stats[domain]) {
-    stats[domain] = {
-      visits: 0,
-      timeSpent: 0,
-      firstVisit: Date.now(),
-      lastVisit: Date.now(),
-      titles: {},
-      favicon: null
-    };
-  }
-
-  stats[domain].timeSpent += duration;
-  await set('stats', stats);
-}
-
-async function updateTimeData() {
-  const now = new Date();
-  const hour = now.getHours();
-  const day = now.toISOString().split('T')[0];
-  const week = getWeekString(now);
-
-  const timeData = await get('timeData') || DEFAULT_DATA.timeData;
-
-  timeData.hourly[hour] = (timeData.hourly[hour] || 0) + 1;
-  timeData.daily[day] = (timeData.daily[day] || 0) + 1;
-  timeData.weekly[week] = (timeData.weekly[week] || 0) + 1;
-
-  await set('timeData', timeData);
-}
-
-function getWeekString(date) {
-  const start = new Date(date.getFullYear(), 0, 1);
-  const days = Math.floor((date - start) / 86400000);
-  const week = Math.ceil((days + start.getDay() + 1) / 7);
-  return `${date.getFullYear()}-W${String(week).padStart(2, '0')}`;
 }
 
 export async function recordStructuralData(domain, data) {

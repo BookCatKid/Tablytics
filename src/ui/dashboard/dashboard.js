@@ -37,17 +37,14 @@ function setupTabs() {
 
 async function loadAllData() {
   const stats = await storage.getStats();
-  const timeData = await storage.get('timeData');
   const htmlTags = await storage.get('htmlTags');
   const imageStats = await storage.get('imageStats');
   const domComplexity = await storage.get('domComplexity');
   const techStack = await storage.get('techStack');
 
-  displayOverviewStats(stats, timeData);
+  displayOverviewStats(stats);
   displayTopDomains(stats);
   displayDomainTable(stats);
-  displayHourlyChart(timeData);
-  displayDailyChart(timeData);
 
   displayDevStats(htmlTags, domComplexity, techStack, imageStats);
   displayTagsChart(htmlTags);
@@ -56,26 +53,16 @@ async function loadAllData() {
   displayComplexityList(domComplexity);
 }
 
-function displayOverviewStats(stats, timeData) {
+function displayOverviewStats(stats) {
   const totalSites = Object.keys(stats).length;
-  let totalTime = 0;
-
-  for (const data of Object.values(stats)) {
-    totalTime += data.timeSpent || 0;
-  }
-
-  const avgSession = totalSites > 0 ? Math.round(totalTime / totalSites) : 0;
-
   document.getElementById('totalSites').textContent = totalSites;
-  document.getElementById('totalTime').textContent = formatTime(totalTime);
-  document.getElementById('avgSession').textContent = formatTime(avgSession);
 }
 
 function displayTopDomains(stats) {
   const list = document.getElementById('topDomains');
 
   const sorted = Object.entries(stats)
-    .sort((a, b) => (b[1].timeSpent || 0) - (a[1].timeSpent || 0))
+    .sort((a, b) => (b[1].visits || 0) - (a[1].visits || 0))
     .slice(0, 5);
 
   if (sorted.length === 0) {
@@ -87,7 +74,7 @@ function displayTopDomains(stats) {
     <li class="top-item">
       <span class="top-rank">${i + 1}</span>
       <span class="top-domain">${domain}</span>
-      <span class="top-value">${formatTime(data.timeSpent)}</span>
+      <span class="top-value">${data.visits || 0} visits</span>
     </li>
   `).join('');
 }
@@ -99,7 +86,7 @@ function displayDomainTable(stats) {
     .sort((a, b) => (b[1].lastVisit || 0) - (a[1].lastVisit || 0));
 
   if (sorted.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No domains tracked yet</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="3" class="empty-state">No domains tracked yet</td></tr>';
     return;
   }
 
@@ -107,7 +94,6 @@ function displayDomainTable(stats) {
     <tr>
       <td>${domain}</td>
       <td>${data.visits || 0}</td>
-      <td>${formatTime(data.timeSpent)}</td>
       <td>${formatDate(data.lastVisit)}</td>
     </tr>
   `).join('');
@@ -120,83 +106,6 @@ function filterDomains(query) {
   rows.forEach(row => {
     const domain = row.querySelector('td')?.textContent.toLowerCase() || '';
     row.style.display = domain.includes(q) ? '' : 'none';
-  });
-}
-
-function displayHourlyChart(timeData) {
-  const ctx = document.getElementById('hourlyChart');
-  if (!ctx) return;
-
-  const hourly = timeData?.hourly || {};
-  const labels = Array.from({ length: 24 }, (_, i) => `${i}:00`);
-  const data = labels.map((_, i) => hourly[i] || 0);
-
-  if (charts.hourly) charts.hourly.destroy();
-
-  charts.hourly = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [{
-        label: 'Visits',
-        data,
-        backgroundColor: '#4f46e5',
-        borderRadius: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false }
-      },
-      scales: {
-        y: { beginAtZero: true }
-      }
-    }
-  });
-}
-
-function displayDailyChart(timeData) {
-  const ctx = document.getElementById('dailyChart');
-  if (!ctx) return;
-
-  const daily = timeData?.daily || {};
-  const entries = Object.entries(daily).slice(-14);
-
-  if (entries.length === 0) {
-    ctx.parentElement.innerHTML = '<p class="empty-state">No data yet</p>';
-    return;
-  }
-
-  const labels = entries.map(([date]) => date.slice(5));
-  const data = entries.map(([, count]) => count);
-
-  if (charts.daily) charts.daily.destroy();
-
-  charts.daily = new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels,
-      datasets: [{
-        label: 'Visits',
-        data,
-        borderColor: '#4f46e5',
-        backgroundColor: 'rgba(79, 70, 229, 0.1)',
-        fill: true,
-        tension: 0.4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false }
-      },
-      scales: {
-        y: { beginAtZero: true }
-      }
-    }
   });
 }
 
@@ -378,19 +287,6 @@ function getTopImageFormat(imageStats) {
   const formats = imageStats?.formats || {};
   const sorted = Object.entries(formats).sort((a, b) => b[1] - a[1]);
   return sorted[0]?.[0]?.toUpperCase() || null;
-}
-
-function formatTime(ms) {
-  if (!ms || ms < 1000) return '0m';
-
-  const minutes = Math.floor(ms / 60000);
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-
-  if (hours > 0) {
-    return `${hours}h ${remainingMinutes}m`;
-  }
-  return `${minutes}m`;
 }
 
 function formatDate(timestamp) {

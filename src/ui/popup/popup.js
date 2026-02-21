@@ -20,12 +20,11 @@ function setupEventListeners() {
 async function loadStats() {
   try {
     const stats = await storage.getStats();
-    const timeData = await storage.get('timeData');
     const htmlTags = await storage.get('htmlTags');
     const domComplexity = await storage.get('domComplexity');
     const techStack = await storage.get('techStack');
 
-    displayTodayStats(stats, timeData);
+    displayTodayStats(stats);
     displayTopSites(stats);
     displayDevInsights(htmlTags, domComplexity, techStack);
   } catch (e) {
@@ -33,11 +32,7 @@ async function loadStats() {
   }
 }
 
-function displayTodayStats(stats, timeData) {
-  const today = new Date().toISOString().split('T')[0];
-  const todayVisits = timeData?.daily?.[today] || 0;
-
-  let totalTime = 0;
+function displayTodayStats(stats) {
   let todayDomains = new Set();
 
   const startOfDay = new Date();
@@ -45,13 +40,11 @@ function displayTodayStats(stats, timeData) {
 
   for (const [domain, data] of Object.entries(stats)) {
     if (data.lastVisit >= startOfDay.getTime()) {
-      totalTime += data.timeSpent;
       todayDomains.add(domain);
     }
   }
 
   document.getElementById('sitesToday').textContent = todayDomains.size;
-  document.getElementById('timeToday').textContent = formatTime(totalTime);
 }
 
 function displayTopSites(stats) {
@@ -62,7 +55,7 @@ function displayTopSites(stats) {
 
   const todayStats = Object.entries(stats)
     .filter(([_, data]) => data.lastVisit >= startOfDay.getTime())
-    .sort((a, b) => b[1].timeSpent - a[1].timeSpent)
+    .sort((a, b) => (b[1].visits || 0) - (a[1].visits || 0))
     .slice(0, 3);
 
   if (todayStats.length === 0) {
@@ -74,14 +67,14 @@ function displayTopSites(stats) {
     return;
   }
 
-  const maxTime = todayStats[0][1].timeSpent;
+  const maxVisits = todayStats[0][1].visits || 1;
 
   list.innerHTML = todayStats.map(([domain, data]) => {
-    const barWidth = Math.round((data.timeSpent / maxTime) * 100);
+    const barWidth = Math.round(((data.visits || 0) / maxVisits) * 100);
     return `
       <li class="site-item">
         <span class="site-name">${domain}</span>
-        <span class="site-time">${formatTime(data.timeSpent)}</span>
+        <span class="site-visits">${data.visits || 0} visits</span>
         <div class="site-bar">
           <div class="site-bar-fill" style="width: ${barWidth}%"></div>
         </div>
@@ -111,17 +104,4 @@ function getTopTag(htmlTags) {
     .sort((a, b) => b[1] - a[1]);
 
   return sorted[0][0];
-}
-
-function formatTime(ms) {
-  if (!ms || ms < 1000) return '0m';
-
-  const minutes = Math.floor(ms / 60000);
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-
-  if (hours > 0) {
-    return `${hours}h ${remainingMinutes}m`;
-  }
-  return `${minutes}m`;
 }
