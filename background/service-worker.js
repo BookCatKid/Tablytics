@@ -1,5 +1,12 @@
-import { getDomain, isValidUrl } from '../src/utils/url.js';
+import { getDomain, isValidUrl, isPrivateUrl } from '../src/utils/url.js';
 import * as storage from '../src/modules/storage.js';
+
+async function isDomainIgnored(domain) {
+  const settings = await storage.getSettings();
+  if (!settings.trackingEnabled) return true;
+  const ignored = settings.ignoredDomains || [];
+  return ignored.some(d => domain === d || domain.endsWith('.' + d));
+}
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.status !== 'complete') return;
@@ -15,6 +22,8 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 async function recordVisit(tab) {
   const domain = getDomain(tab.url);
   if (!domain) return;
+  if (isPrivateUrl(tab.url)) return;
+  if (await isDomainIgnored(domain)) return;
 
   const title = tab.title || 'Untitled';
 
@@ -33,8 +42,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 async function handleStructuralData(data, sender) {
-  const domain = getDomain(sender.tab?.url);
+  const url = sender.tab?.url;
+  const domain = getDomain(url);
   if (!domain) return;
+  if (isPrivateUrl(url)) return;
+  if (await isDomainIgnored(domain)) return;
 
   try {
     await storage.recordStructuralData(domain, data);

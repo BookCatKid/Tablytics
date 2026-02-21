@@ -146,11 +146,15 @@ async function recordTechStack(tech) {
 
   const techStack = await get('techStack') || DEFAULT_DATA.techStack;
 
+  const cmsKeys = ['wordpress', 'shopify', 'webflow'];
+
   for (const [key, value] of Object.entries(tech)) {
-    if (techStack.frameworks[key] !== undefined) {
-      techStack.frameworks[key] += value ? 1 : 0;
-    } else if (techStack.cms[key] !== undefined) {
-      techStack.cms[key] += value ? 1 : 0;
+    if (!value) continue;
+
+    if (cmsKeys.includes(key)) {
+      techStack.cms[key] = (techStack.cms[key] || 0) + 1;
+    } else {
+      techStack.frameworks[key] = (techStack.frameworks[key] || 0) + 1;
     }
   }
 

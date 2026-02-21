@@ -39,7 +39,7 @@ function displayTodayStats(stats) {
   startOfDay.setHours(0, 0, 0, 0);
 
   for (const [domain, data] of Object.entries(stats)) {
-    if (data.lastVisit >= startOfDay.getTime()) {
+    if (data.latVisit >= startOfDay.getTime()) {
       todayDomains.add(domain);
     }
   }
