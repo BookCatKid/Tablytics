@@ -45,7 +45,7 @@
     data.tags[tag] = (data.tags[tag] || 0) + 1;
   }
 
-  data.maxDepth = getMaxDepth(document.body);
+  data.maxDepth = calculateMaxDepth(document.body);
   data.scriptCount = document.querySelectorAll('script').length;
   data.stylesheetCount = document.querySelectorAll('link[rel="stylesheet"]').length;
   data.iframeCount = document.querySelectorAll('iframe').length;
@@ -76,14 +76,24 @@
     payload: data
   });
 
-  function getMaxDepth(node, depth = 0) {
-    if (!node || !node.children || !node.children.length) {
+  function calculateMaxDepth(node, depth = 1) {
+    if (!node || !node.childNodes || node.childNodes.length === 0) {
       return depth;
     }
+
     let max = depth;
-    for (const child of node.children) {
-      max = Math.max(max, getMaxDepth(child, depth + 1));
+
+    for (let i = 0; i < node.childNodes.length; i++) {
+      const child = node.childNodes[i];
+
+      if (child.nodeType === Node.ELEMENT_NODE && child.namespaceURI !== SVG_NS) {
+        const childDepth = calculateMaxDepth(child, depth + 1);
+        if (childDepth > max) {
+          max = childDepth;
+        }
+      }
     }
+
     return max;
   }
 

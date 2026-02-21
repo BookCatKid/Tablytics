@@ -151,6 +151,21 @@ async function recordImageStats(images) {
   await set('imageStats', imageStats);
 }
 
+function recalculateAverages(complexity) {
+  const domains = Object.values(complexity.domainComplexity);
+
+  if (domains.length > 0) {
+    complexity.avgNodeCount = Math.round(
+      domains.reduce((sum, d) => sum + (d.nodeCount || 0), 0) / domains.length
+    );
+    complexity.avgMaxDepth = Math.round(
+      domains.reduce((sum, d) => sum + (d.maxDepth || 0), 0) / domains.length
+    );
+  }
+
+  return complexity;
+}
+
 async function recordDomComplexity(domain, data) {
   if (!data.nodeCount) return;
 
@@ -163,6 +178,7 @@ async function recordDomComplexity(domain, data) {
     complexityScore: calculateComplexityScore(data)
   };
 
+  recalculateAverages(complexity);
   await set('domComplexity', complexity);
 }
 
@@ -188,6 +204,13 @@ async function recordTechStack(tech) {
   }
 
   await set('techStack', techStack);
+}
+
+export async function recalculateDomComplexityAverages() {
+  const complexity = await get('domComplexity') || DEFAULT_DATA.domComplexity;
+  recalculateAverages(complexity);
+  await set('domComplexity', complexity);
+  return complexity;
 }
 
 export async function getSettings() {
