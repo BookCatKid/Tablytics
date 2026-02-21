@@ -31,7 +31,6 @@ body { width: 300px; }
   font-size: 11px;
   color: var(--muted);
   margin-bottom: 8px;
-  text-transform: uppercase;
 }
 
 .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
