@@ -55,12 +55,4 @@ async function handleStructuralData(data, sender) {
   }
 }
 
-chrome.alarms.create('cleanup', { periodInMinutes: 60 });
-
-chrome.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name === 'cleanup') {
-    await storage.cleanup();
-  }
-});
-
 console.log('Tablytics service worker initialized');

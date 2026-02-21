@@ -178,22 +178,6 @@ export async function updateSettings(newSettings) {
   await set('settings', { ...settings, ...newSettings });
 }
 
-export async function cleanup() {
-  const settings = await getSettings();
-  const retentionDays = settings.retentionDays || 90;
-  const cutoff = Date.now() - (retentionDays * 24 * 60 * 60 * 1000);
-
-  const stats = await getStats();
-
-  for (const [domain, data] of Object.entries(stats)) {
-    if (data.lastVisit < cutoff) {
-      delete stats[domain];
-    }
-  }
-
-  await set('stats', stats);
-}
-
 export async function exportData() {
   const data = await chrome.storage.local.get(null);
   return JSON.stringify(data, null, 2);

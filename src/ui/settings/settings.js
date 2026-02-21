@@ -13,8 +13,6 @@ async function loadSettings() {
   document.getElementById('trackingEnabled').checked = settings.trackingEnabled;
   document.getElementById('structuralTracking').checked = settings.structuralTracking;
   document.getElementById('maxNodeLimit').value = settings.maxNodeLimit || 10000;
-  document.getElementById('retentionDays').value = settings.retentionDays || 90;
-
   renderIgnoredDomains(settings.ignoredDomains || []);
 }
 
@@ -31,13 +29,6 @@ function setupEventListeners() {
     const value = parseInt(e.target.value, 10);
     if (value >= 1000 && value <= 50000) {
       await storage.updateSettings({ maxNodeLimit: value });
-    }
-  });
-
-  document.getElementById('retentionDays').addEventListener('change', async (e) => {
-    const value = parseInt(e.target.value, 10);
-    if (value >= 7 && value <= 365) {
-      await storage.updateSettings({ retentionDays: value });
     }
   });
 
