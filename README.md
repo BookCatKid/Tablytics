@@ -2,6 +2,11 @@
 
 A browser extension that shows you what sites you visit most, what tech they're built with, and how complex their pages are under the hood. Fully local, no accounts, nothing leaves your browser. Basically just a bunch of fun details about your browsing habits and the sites you love.
 
+I've been using it for a while on one of my browsers and here is the result (if you don't feel like testing it yourself):
+
+<img width="1236" height="698" alt="image" src="https://github.com/user-attachments/assets/1e79318a-7365-4b8d-ba52-ec0fb17a7edd" />
+
+
 ## Features
 
 - **Visit tracking** see which sites you visit most and when
